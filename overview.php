@@ -7,7 +7,7 @@ list($files, $pos, $file_dates) = pm_scan_log_file_dir();
 
 echo '<html><head><link rel="icon" type="image/png" href="favicon.png" /><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width" />';
 
-if ($_GET['update'] == 'missing') {
+if (isset($_GET['update'])) {
     foreach (explode("\n", file_get_contents($log_file_dir.'chart_stats.csv')) as $line) {
         $stat_parts = explode(',', $line);
         if ($stat_parts[0]) {
@@ -20,9 +20,9 @@ if ($_GET['update'] == 'missing') {
             $chart_details_file_content[] = $stat_parts[0];
         }
     }
+    $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off' ? 'https' : 'http';
     for ($i = count($files); $i > 0; $i--) {
-        if (!in_array($files[$i]['date'], $chart_stats_file_content) || ($power_details_resolution && !in_array($files[$i]['date'], $chart_details_file_content))) {
-            $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off' ? 'https' : 'http';
+        if (($_GET['update'] == 'all' && $_GET['key'] == $host_auth_key) || ($_GET['update'] == 'missing' && (!in_array($files[$i]['date'], $chart_stats_file_content) || ($power_details_resolution && !in_array($files[$i]['date'], $chart_details_file_content))))) {
             file_get_contents($protocol.'://'.$_SERVER['HTTP_HOST'].dirname($_SERVER['PHP_SELF']).'/chart.php?file='.$files[$i]['date']);
         }
     }
