@@ -36,8 +36,10 @@ if ($_GET['file'] || isset($_GET['today']) || isset($_GET['yesterday']) || isset
         if ($value_abs['p'] && $value_abs['p'] > $power_stats['peak']['p']) {
             $power_stats['peak'] = $value_abs;
         }
-        $power_stats['unit2_min'] = min($power_stats['unit2_min'], $value['t']);
-        $power_stats['unit2_max'] = max($power_stats['unit2_max'], $value['t']);
+        if (isset($value['t'])) {
+            $power_stats['unit2_min'] = min($power_stats['unit2_min'], $value['t']);
+            $power_stats['unit2_max'] = max($power_stats['unit2_max'], $value['t']);
+        }
         if ($power_stats['last_p']) {
             $limit = $device == 'envtec' ? 300 : 100;
             $now = mktime($value['h'], $value['m'], $value['s']);
