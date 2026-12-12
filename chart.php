@@ -36,10 +36,8 @@ if ($_GET['file'] || isset($_GET['today']) || isset($_GET['yesterday']) || isset
         if ($value_abs['p'] && $value_abs['p'] > $power_stats['peak']['p']) {
             $power_stats['peak'] = $value_abs;
         }
-        if ($unit2 == '%') {
-            $power_stats['percent_min'] = min($power_stats['percent_min'], $value['t']);
-            $power_stats['percent_max'] = max($power_stats['percent_max'], $value['t']);
-        }
+        $power_stats['unit2_min'] = min($power_stats['unit2_min'], $value['t']);
+        $power_stats['unit2_max'] = max($power_stats['unit2_max'], $value['t']);
         if ($power_stats['last_p']) {
             $limit = $device == 'envtec' ? 300 : 100;
             $now = mktime($value['h'], $value['m'], $value['s']);
@@ -134,10 +132,8 @@ if ($_GET['file'] || isset($_GET['today']) || isset($_GET['yesterday']) || isset
     $dataPoints_feed = array();
     $dataPoints_y_max = 0;
     $power_stats = array('first' => array(), 'last' => array(), 'peak' => array('p' => 0), 'wh' => 0);
-    if ($unit2 == '%') {
-        $power_stats['percent_min'] = PHP_INT_MAX;
-        $power_stats['percent_max'] = PHP_INT_MIN;
-    }
+    $power_stats['unit2_min'] = PHP_INT_MAX;
+    $power_stats['unit2_max'] = PHP_INT_MIN;
     $power_details = array();
     $power_details_wh = array();
     $unit2_measured = false;
@@ -273,8 +269,12 @@ if ($_GET['file'] || isset($_GET['today']) || isset($_GET['yesterday']) || isset
             }
         }
     }
-    if (isset($_GET['percent_max'])) {
-        echo $power_stats['percent_max'];
+    if (isset($_GET['unit2_min'])) {
+        echo $power_stats['unit2_min'];
+        die();
+    }
+    if (isset($_GET['unit2_max']) || isset($_GET['percent_max'])) { // percent_max for backward compatibility
+        echo $power_stats['unit2_max'];
         die();
     }
     if (isset($_GET['power_max'])) {
@@ -322,8 +322,8 @@ if ($_GET['file'] || isset($_GET['today']) || isset($_GET['yesterday']) || isset
         if ($power_stats['wh_feed']) {
             $stats_str .= ','.$wh_feed;
         }
-        if ($unit2 == '%') {
-            $stats_str .= ",{$power_stats['percent_min']},{$power_stats['percent_max']}";
+        if ($power_stats['unit2_min'] != PHP_INT_MAX || $power_stats['unit2_max'] != PHP_INT_MIN) {
+            $stats_str .= ",{$power_stats['unit2_min']},{$power_stats['unit2_max']}";
         }
         save_stats('chart_stats.csv', $stats_str."\n");
         if ($power_details) {

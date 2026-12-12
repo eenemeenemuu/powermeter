@@ -37,10 +37,16 @@ if ($chart_stats_month_feed) {
 }
 
 $feed_measured = false;
+$min_max_measured = false;
 foreach ($chart_stats as $data) {
-    if (isset($data[6])) {
+    if (isset($data[8])) {
         $feed_measured = true;
+        $min_max_measured = true;
         break;
+    } elseif (isset($data[7])) {
+        $min_max_measured = true;
+    } elseif (isset($data[6])) {
+        $feed_measured = true;
     }
 }
 
@@ -68,9 +74,9 @@ echo '<table border="1" id="daily" class="sort"><thead><tr><th data-sort-default
 if ($feed_measured) {
     echo '<th>'.$unit1_label_out.'<br />('.$unit1.'h)</th>';
 }
-if ($unit2 == '%') {
-    echo '<th>%<br />(min)</th>';
-    echo '<th>%<br />(max)</th>';
+if ($min_max_measured) {
+    echo '<th>'.$unit2.'<br />(min)</th>';
+    echo '<th>'.$unit2.'<br />(max)</th>';
 }
 for ($i = 0; $i < $power_details_max_count; $i++) {
     echo '<th>&lt;&nbsp;'.($i+1) * $power_details_resolution.'&nbsp;'.$unit1.'<br />('.$unit1.'h)</th>';
@@ -82,11 +88,21 @@ rsort($file_dates_w_stats_data);
 foreach ($file_dates_w_stats_data as $date) {
     echo "<tr><td>".(in_array($date, $file_dates) ? "<a href=\"chart.php?file={$date}\">{$date}</a>" : $date)."</td><td class=\"v\">{$chart_stats[$date][1]}</td><td>{$chart_stats[$date][2]}</td><td>{$chart_stats[$date][3]}</td><td class=\"v\">{$chart_stats[$date][4]}</td><td>{$chart_stats[$date][5]}</td>";
     if ($feed_measured) {
-        echo '<td class="v">'.(isset($chart_stats[$date][6]) ? $chart_stats[$date][6] : (isset($chart_stats[$date]) ? '0' : '')).'</td>';
+        if (!isset($chart_stats[$date])) {
+            $this_feed_data = '';
+        } else {
+            $this_feed_data = isset($chart_stats[$date][6]) ? $chart_stats[$date][6] : 0;
+            if ($min_max_measured && !isset($chart_stats[$date][8])) {
+                $this_feed_data = 0;
+            }
+        }
+        echo '<td class="v">'.$this_feed_data.'</td>';
     }
-    if ($unit2 == '%') {
-        echo '<td class="v">'.(isset($chart_stats[$date][7]) ? $chart_stats[$date][7] : '').'</td>';
-        echo '<td class="v">'.(isset($chart_stats[$date][8]) ? $chart_stats[$date][8] : '').'</td>';
+    if ($min_max_measured) {
+        $index_min = isset($chart_stats[$date][8]) ? 7 : 6;
+        $index_max = isset($chart_stats[$date][8]) ? 8 : 7;
+        echo '<td class="v">'.(isset($chart_stats[$date][$index_min]) ? $chart_stats[$date][$index_min] : '').'</td>';
+        echo '<td class="v">'.(isset($chart_stats[$date][$index_max]) ? $chart_stats[$date][$index_max] : '').'</td>';
     }
     for ($i = 0; $i < $power_details_max_count; $i++) {
         echo '<td class="v">'.($power_details_wh3[$date][$i * $power_details_resolution] ? pm_round($power_details_wh3[$date][$i * $power_details_resolution], true) : '').'</td>';
